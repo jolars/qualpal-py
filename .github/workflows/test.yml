@@ -110,16 +110,3 @@ jobs:
         with:
           name: cibw-wheels-${{ matrix.os }}
           path: wheelhouse/*.whl
-
-  required-ci:
-    name: "Required CI (Test)"
-    if: ${{ always() && github.event_name == 'pull_request' }}
-    needs: ["build-and-test", "test-docs", "build_sdist", "build_wheels"]
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Require CI to succeed
-        env:
-          JOB_RESULTS: ${{ toJSON(needs.*.result) }}
-        run: |
-          jq -e 'any(.[]; . == "success") and all(.[]; . == "success" or . == "skipped")' <<< "$JOB_RESULTS"
